@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VALORANT — kofuku tournament</title>
+<style>
+:root{--bg:#090910;--panel:#171725;--panel2:#202033;--line:#414158;--red:#ff4655;--pink:#c8a7ff;--text:#f4f1fa;--muted:#aaa7b8;--green:#72e0ad;--gold:#f4c96b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% -10%,#39203c 0,#11111b 38%,var(--bg) 75%);color:var(--text);font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif}
+header{padding:28px 18px 20px;text-align:center;border-bottom:1px solid #343044}
+.eyebrow{color:var(--red);font-weight:900;letter-spacing:.22em;font-size:12px}
+h1{margin:7px 0 5px;font-size:clamp(27px,5vw,44px);letter-spacing:.04em;text-transform:uppercase}
+.sub{color:var(--muted)}
+.meta{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:16px}
+.pill{border:1px solid #514052;background:#211927;border-radius:99px;padding:6px 13px;color:#f1dfff;font-weight:700}
+main{max-width:1500px;margin:auto;padding:22px}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:20px}
+button{cursor:pointer;border:1px solid #51465d;background:#292337;color:var(--text);padding:9px 14px;border-radius:9px;font-weight:800}
+button.primary{background:var(--red);border-color:var(--red);color:white}
+button:hover{filter:brightness(1.15)}
+.section{margin:26px 0 12px;display:flex;align-items:center;gap:10px;font-size:20px;font-weight:900;text-transform:uppercase}
+.section:before{content:"";width:5px;height:23px;background:var(--red);border-radius:4px}
+.lower-title:before{background:var(--pink)}
+.participants{display:grid;grid-template-columns:repeat(4,minmax(170px,1fr));gap:10px;margin:12px 0 24px}
+.participants label{font-size:12px;color:var(--muted)}
+.participants input{display:block;width:100%;margin-top:5px;background:#10101a;border:1px solid #3b394c;border-radius:8px;padding:9px;color:var(--text)}
+.bracket{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:14px;overflow-x:auto;padding-bottom:8px}
+.column{display:flex;flex-direction:column;gap:13px;min-width:220px}
+.round{color:var(--pink);font-weight:900;text-transform:uppercase;letter-spacing:.08em;font-size:12px;margin:2px 0}
+.match{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:12px;padding:11px;box-shadow:0 8px 22px #0004}
+.match-head{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px;margin-bottom:8px}
+.team{display:grid;grid-template-columns:minmax(0,1fr) 42px;gap:8px;align-items:center;margin:6px 0}
+.team-name{min-width:0;background:#10101a;border:1px solid #3b394c;border-radius:7px;padding:8px;overflow-wrap:anywhere;min-height:36px}
+.score{width:42px;background:#10101a;border:1px solid #3b394c;border-radius:7px;padding:8px 3px;color:var(--text);text-align:center;font-weight:900}
+.team.winner .team-name,.team.winner .score{border-color:var(--green);color:var(--green)}
+.status{font-size:11px;color:var(--muted);margin-top:7px;min-height:16px}
+.note{color:var(--muted);font-size:13px;margin:8px 0 18px}
+.bottom-grid{display:grid;grid-template-columns:minmax(260px,1fr) minmax(280px,380px);gap:18px;align-items:start;margin-top:24px}
+.final-card,.standings{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:14px}
+.standings h2{font-size:18px;margin:0 0 12px;text-transform:uppercase}
+.place{display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:center;padding:11px 8px;border-bottom:1px solid #37374a}
+.place:last-child{border-bottom:0}
+.medal{font-size:22px;text-align:center}
+.place-name{font-weight:800;overflow-wrap:anywhere}
+.place small{display:block;color:var(--muted);font-weight:500}
+footer{text-align:center;color:var(--muted);padding:28px 12px;font-size:12px}
+@media(max-width:850px){.participants{grid-template-columns:repeat(2,minmax(0,1fr))}.bottom-grid{grid-template-columns:1fr}}
+@media print{body{background:#fff;color:#111}.match,.final-card,.standings{box-shadow:none;background:#fff;border-color:#aaa;color:#111}.team-name,.score,.participants input{background:#fff;color:#111;border-color:#aaa}.note,.sub,.round,.status,.participants label{color:#444}.toolbar button{display:none}.bracket{overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+ <div class="eyebrow">VALORANT COMMUNITY CUP</div>
+ <h1>Турнирная сетка</h1>
+ <div class="sub">8 команд · двойное выбывание · каждый участник получает второй шанс</div>
+ <div class="meta">
+  <span class="pill">05.12.2026</span><span class="pill">14:00 МСК</span><span class="pill">2 на 2</span>
+  <span class="pill">Все матчи BO1</span><span class="pill">Гранд-финал BO3</span>
+ </div>
+</header>
+<main>
+ <div class="toolbar">
+  <div><b>Участники турнира</b><div class="note">Впиши названия восьми команд — они автоматически появятся в сетке.</div></div>
+  <div><button id="reset">Сбросить результаты</button> <button class="primary" onclick="window.print()">Печать сетки</button></div>
+ </div>
+ <div class="participants" id="participants"></div>
+
+ <div class="section">Верхняя сетка</div>
+ <div class="note">Победители продолжают борьбу здесь. Каждый проигравший матч верхней сетки переходит в соответствующий раунд нижней сетки.</div>
+ <div class="bracket">
+  <div class="column"><div class="round">Четвертьфиналы</div>
+   <div class="match" data-match="q1"></div><div class="match" data-match="q2"></div>
+   <div class="match" data-match="q3"></div><div class="match" data-match="q4"></div>
+  </div>
+  <div class="column"><div class="round">Полуфиналы</div>
+   <div class="match" data-match="s1"></div><div class="match" data-match="s2"></div>
+  </div>
+  <div class="column"><div class="round">Финал верхней сетки</div>
+   <div class="match" data-match="uf"></div>
+  </div>
+  <div class="column"><div class="round">Переход в гранд-финал</div>
+   <div class="note">Победитель верхней сетки ждёт победителя нижней сетки.</div>
+  </div>
+ </div>
+
+ <div class="section lower-title">Нижняя сетка</div>
+ <div class="note">Сюда попадают все проигравшие верхней сетки. Второе поражение означает вылет из турнира.</div>
+ <div class="bracket">
+  <div class="column"><div class="round">Раунд 1</div>
+   <div class="match" data-match="l1"></div><div class="match" data-match="l2"></div>
+  </div>
+  <div class="column"><div class="round">Раунд 2</div>
+   <div class="match" data-match="l3"></div><div class="match" data-match="l4"></div>
+  </div>
+  <div class="column"><div class="round">Раунд 3</div>
+   <div class="match" data-match="l5"></div>
+  </div>
+  <div class="column"><div class="round">Финал нижней сетки</div>
+   <div class="match" data-match="lf"></div>
+  </div>
+ </div>
+
+ <div class="bottom-grid">
+  <div class="final-card">
+   <div class="section" style="margin-top:2px">Гранд-финал</div>
+   <div class="note">Победитель верхней сетки встречается с победителем нижней. Матч BO3.</div>
+   <div class="match" data-match="grand"></div>
+  </div>
+  <aside class="standings">
+   <h2>Итоговые места</h2>
+   <div class="place"><div class="medal">🥇</div><div><div class="place-name" id="first">—</div><small>1 место · победитель гранд-финала</small></div></div>
+   <div class="place"><div class="medal">🥈</div><div><div class="place-name" id="second">—</div><small>2 место · проигравший гранд-финала</small></div></div>
+   <div class="place"><div class="medal">🥉</div><div><div class="place-name" id="third">—</div><small>3 место · проигравший финала нижней сетки</small></div></div>
+  </aside>
+ </div>
+ <p class="note">Для BO1 укажи счёт 1:0. Для гранд-финала BO3 — 2:0 или 2:1. Победители подсвечиваются автоматически, команды переходят по сетке, места в таблице обновляются после результатов.</p>
+</main>
+<footer>VALORANT KOFUKU TOURNAMENT · 05.12.2026 · DOUBLE ELIMINATION</footer>
+<script>
+const defaults=Array.from({length:8},(_,i)=>`Команда ${i+1}`);
+const defs={
+ q1:{n:1,a:()=>P[0],b:()=>P[1]}, q2:{n:2,a:()=>P[2],b:()=>P[3]},
+ q3:{n:3,a:()=>P[4],b:()=>P[5]}, q4:{n:4,a:()=>P[6],b:()=>P[7]},
+ s1:{n:5,a:()=>R.q1.w,b:()=>R.q2.w}, s2:{n:6,a:()=>R.q3.w,b:()=>R.q4.w},
+ uf:{n:7,a:()=>R.s1.w,b:()=>R.s2.w},
+ l1:{n:8,a:()=>R.q1.l,b:()=>R.q2.l}, l2:{n:9,a:()=>R.q3.l,b:()=>R.q4.l},
+ l3:{n:10,a:()=>R.l1.w,b:()=>R.s1.l}, l4:{n:11,a:()=>R.l2.w,b:()=>R.s2.l},
+ l5:{n:12,a:()=>R.l3.w,b:()=>R.l4.w},
+ lf:{n:13,a:()=>R.l5.w,b:()=>R.uf.l},
+ grand:{n:14,a:()=>R.uf.w,b:()=>R.lf.w,bo3:true}
+};
+let P=[...defaults],R={};
+const scores={};
+const $=s=>document.querySelector(s);
+const participantBox=$("#participants");
+P.forEach((name,i)=>{
+ const label=document.createElement("label");label.textContent=`Команда ${i+1}`;
+ const input=document.createElement("input");input.value=name;input.dataset.participant=i;
+ input.addEventListener("input",()=>{P[i]=input.value.trim();render()});
+ label.append(input);participantBox.append(label);
+});
+Object.entries(defs).forEach(([id,d])=>{
+ const el=document.querySelector(`[data-match="${id}"]`);
+ el.innerHTML=`<div class="match-head"><span>Матч ${d.n}</span><b>${d.bo3?"BO3":"BO1"}</b></div>
+ <div class="team" data-side="a"><div class="team-name"></div><input class="score" type="number" min="0" max="${d.bo3?2:1}" step="1" aria-label="Счёт первой команды"></div>
+ <div class="team" data-side="b"><div class="team-name"></div><input class="score" type="number" min="0" max="${d.bo3?2:1}" step="1" aria-label="Счёт второй команды"></div>
+ <div class="status">Ожидает команды и результат</div>`;
+ scores[id]=["",""];
+ el.querySelectorAll(".score").forEach((input,i)=>input.addEventListener("input",()=>{
+  const max=d.bo3?2:1;let v=input.value;
+  if(v!=="" && (+v<0 || +v>max || !Number.isInteger(+v)))input.value="";
+  scores[id][i]=input.value;render();
+ }));
+});
+function getResult(id,a,b){
+ const d=defs[id],sa=scores[id][0],sb=scores[id][1],max=d.bo3?2:1;
+ if(!a||!b||sa===""||sb===""||+sa===+sb||Math.max(+sa,+sb)!==max)return {w:"",l:"",side:-1};
+ return +sa>+sb?{w:a,l:b,side:0}:{w:b,l:a,side:1};
+}
+function render(){
+ R={};
+ // Top bracket
+ for(const id of ["q1","q2","q3","q4","s1","s2","uf"]){
+  const d=defs[id],a=d.a(),b=d.b();R[id]=getResult(id,a,b);
+ }
+ // Lower bracket: all four quarterfinal losers enter; then semifinal losers enter.
+ for(const id of ["l1","l2","l3","l4","l5","lf"]){
+  const d=defs[id],a=d.a(),b=d.b();R[id]=getResult(id,a,b);
+ }
+ // Grand final is evaluated after the lower final.
+ const gd=defs.grand;R.grand=getResult("grand",gd.a(),gd.b());
+ for(const [id,d] of Object.entries(defs)){
+  const el=document.querySelector(`[data-match="${id}"]`),a=d.a()||"Ожидает команду",b=d.b()||"Ожидает команду",res=R[id];
+  ["a","b"].forEach((side,i)=>{
+   const row=el.querySelector(`[data-side="${side}"]`);
+   row.querySelector(".team-name").textContent=i===0?a:b;
+   row.classList.toggle("winner",res.side===i);
+  });
+  el.querySelector(".status").textContent=res.w?`Победитель: ${res.w} · ${scores[id][0]}:${scores[id][1]}`:"Ожидает корректный результат";
+ }
+ $("#first").textContent=R.grand.w||"—";
+ $("#second").textContent=R.grand.l||"—";
+ $("#third").textContent=R.lf.l||"—";
+}
+$("#reset").addEventListener("click",()=>{
+ Object.keys(scores).forEach(id=>scores[id]=["",""]);
+ document.querySelectorAll(".score").forEach(x=>x.value="");
+ document.querySelectorAll("[data-participant]").forEach((x,i)=>{x.value=defaults[i];P[i]=defaults[i]});
+ render();
+});
+render();
+</script>
+</body>
+</html>
